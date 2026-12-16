@@ -41,12 +41,22 @@
       "unknown": "An unexpected error occurred."
     }
   },
+  "entity": {
+    "number": {
+      "max_volume": {
+        "name": "Maximum volume"
+      }
+    }
+  },
   "exceptions": {
     "update_failed": {
       "message": "Failed to fetch data from the ATOLL streamer."
     },
     "media_player_command_failed": {
       "message": "Failed to send command to the ATOLL streamer."
+    },
+    "max_volume_set_failed": {
+      "message": "Failed to set the maximum volume on the ATOLL streamer."
     },
     "invalid_source": {
       "message": "{source} is not an available input on this streamer."

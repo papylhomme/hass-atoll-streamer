@@ -72,6 +72,7 @@ def mock_client() -> Generator[AsyncMock]:
     client.get_device_info.return_value = MOCK_DEVICE_INFO
     client.get_state.return_value = MOCK_PLAYER_STATE
     client.get_inputs.return_value = list(MOCK_INPUTS)
+    client.get_max_volume.return_value = 60
     with (
         patch("custom_components.atoll_streamer.AtollClient", return_value=client),
         patch(

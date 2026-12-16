@@ -21,6 +21,7 @@ PATH_PLAYER_DATA = "player:player/data"
 PATH_PLAYER_PLAYTIME = "player:player/data/playTime"
 PATH_PLAYER_CONTROL = "player:player/control"
 PATH_VOLUME = "player:volume"
+PATH_MAX_VOLUME = "settings:/atoll/maxVolume"
 PATH_MUTE = "settings:/mediaPlayer/mute"
 PATH_LOCAL_IN = "ui:/localIn"
 PATH_UI_ROOT = "ui:"
@@ -234,6 +235,15 @@ class AtollClient:
             position_ms=position,
         )
 
+    async def get_max_volume(self) -> int | None:
+        """Return the hardware volume limit (0..100), or None if unsupported."""
+        try:
+            data = await self.get_data(PATH_MAX_VOLUME)
+        except AtollApiError:
+            return None
+        value = (data.get("value") or {}).get("i32_")
+        return int(value) if value is not None else None
+
     async def get_inputs(self) -> list[MediaItem]:
         """Return the enabled physical inputs (optical, coaxial, line...)."""
         return list((await self.browse(PATH_LOCAL_IN)).children)
@@ -267,6 +277,13 @@ class AtollClient:
             msg = "volume must be between 0 and 100"
             raise ValueError(msg)
         await self.set_data(PATH_VOLUME, "value", {"type": "i32_", "i32_": level})
+
+    async def set_max_volume(self, level: int) -> None:
+        """Set the hardware volume limit (0..100)."""
+        if not 0 <= level <= _MAX_VOLUME:
+            msg = "max volume must be between 0 and 100"
+            raise ValueError(msg)
+        await self.set_data(PATH_MAX_VOLUME, "value", {"type": "i32_", "i32_": level})
 
     async def set_mute(self, muted: bool) -> None:
         """Mute or unmute."""

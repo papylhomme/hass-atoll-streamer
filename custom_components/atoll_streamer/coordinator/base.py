@@ -28,10 +28,11 @@ INPUTS_REFRESH_SECONDS = 600
 
 @dataclass(frozen=True, slots=True)
 class AtollStreamerCoordinatorData:
-    """What the entities read: the player snapshot and the selectable inputs."""
+    """What the entities read: the player snapshot, selectable inputs, and hardware volume limit."""
 
     state: PlayerState
     inputs: tuple[MediaItem, ...]
+    max_volume: int | None = None
 
 
 class AtollStreamerDataUpdateCoordinator(DataUpdateCoordinator[AtollStreamerCoordinatorData]):
@@ -68,6 +69,7 @@ class AtollStreamerDataUpdateCoordinator(DataUpdateCoordinator[AtollStreamerCoor
         client = self.config_entry.runtime_data.client
         try:
             state = await client.get_state()
+            max_volume = await client.get_max_volume()
             if state.power is PowerState.ONLINE and self._inputs_are_due():
                 await self._async_refresh_inputs(client)
         except AtollConnectionError as exception:
@@ -80,7 +82,7 @@ class AtollStreamerDataUpdateCoordinator(DataUpdateCoordinator[AtollStreamerCoor
                 translation_domain=DOMAIN,
                 translation_key="update_failed",
             ) from exception
-        return AtollStreamerCoordinatorData(state=state, inputs=self._inputs)
+        return AtollStreamerCoordinatorData(state=state, inputs=self._inputs, max_volume=max_volume)
 
     async def _async_refresh_inputs(self, client: AtollClient) -> None:
         """Fetch the physical inputs; keep the previous list when only this call fails."""
