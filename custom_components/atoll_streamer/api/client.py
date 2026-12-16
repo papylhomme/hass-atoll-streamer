@@ -49,7 +49,7 @@ class AtollClient:
     ) -> None:
         """Create a client; the session is created lazily if not given."""
         self._host = host
-        self._port = port
+        self._port = int(port)
         self._session = session
         self._own_session = session is None
         self._timeout = timeout

@@ -4,7 +4,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from custom_components.atoll_streamer.api import AtollClient, AtollConnectionError, AtollError, DeviceInfo
-from custom_components.atoll_streamer.const import DEFAULT_PORT, DOMAIN
+from custom_components.atoll_streamer.const import DEFAULT_PORT, DOMAIN, LOGGER
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -33,9 +33,11 @@ class AtollStreamerConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         client = AtollClient(host, port, session=async_get_clientsession(self.hass))
         try:
             info = await client.get_device_info()
-        except AtollConnectionError:
+        except AtollConnectionError as err:
+            LOGGER.debug("Failed to connect to %s:%s: %s", host, port, err)
             return None, "cannot_connect"
-        except AtollError:
+        except AtollError as err:
+            LOGGER.debug("Unexpected API error from %s:%s: %s", host, port, err)
             return None, "unknown"
         if not info.serial_number:
             return None, "unknown"
@@ -55,11 +57,15 @@ class AtollStreamerConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            info, error = await self._async_read_device(user_input[CONF_HOST], user_input[CONF_PORT])
+            data = {
+                CONF_HOST: user_input[CONF_HOST].strip(),
+                CONF_PORT: int(user_input[CONF_PORT]),
+            }
+            info, error = await self._async_read_device(data[CONF_HOST], data[CONF_PORT])
             if info is not None:
-                await self.async_set_unique_id(info.serial_number)
-                self._abort_if_unique_id_configured(updates=user_input)
-                return self.async_create_entry(title=info.name or info.model, data=user_input)
+                await self.async_set_unique_id(info.serial_number, raise_on_progress=False)
+                self._abort_if_unique_id_configured(updates=data)
+                return self.async_create_entry(title=info.name or info.model, data=data)
             errors["base"] = error or "unknown"
 
         integration = async_get_loaded_integration(self.hass, DOMAIN)
@@ -139,11 +145,15 @@ class AtollStreamerConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            info, error = await self._async_read_device(user_input[CONF_HOST], user_input[CONF_PORT])
+            data = {
+                CONF_HOST: user_input[CONF_HOST].strip(),
+                CONF_PORT: int(user_input[CONF_PORT]),
+            }
+            info, error = await self._async_read_device(data[CONF_HOST], data[CONF_PORT])
             if info is not None:
                 await self.async_set_unique_id(info.serial_number)
                 self._abort_if_unique_id_mismatch()
-                return self.async_update_reload_and_abort(entry, data_updates=user_input)
+                return self.async_update_reload_and_abort(entry, data_updates=data)
             errors["base"] = error or "unknown"
 
         return self.async_show_form(

@@ -46,12 +46,13 @@ async def test_user_flow_success(hass: HomeAssistant, mock_client: AsyncMock) ->
 
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            {CONF_HOST: MOCK_HOST, CONF_PORT: DEFAULT_PORT},
+            {CONF_HOST: f" {MOCK_HOST} ", CONF_PORT: float(DEFAULT_PORT)},
         )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "SDA200 Salon"
     assert result["data"] == {CONF_HOST: MOCK_HOST, CONF_PORT: DEFAULT_PORT}
+    assert type(result["data"][CONF_PORT]) is int
     assert result["result"].unique_id == MOCK_SERIAL
 
 
@@ -85,6 +86,29 @@ async def test_ssdp_discovery_confirm(hass: HomeAssistant, mock_client: AsyncMoc
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "SDA200 Salon"
     assert result["data"] == {CONF_HOST: MOCK_HOST, CONF_PORT: DEFAULT_PORT}
+    assert result["result"].unique_id == MOCK_SERIAL
+
+
+async def test_user_flow_succeeds_while_ssdp_discovery_pending(
+    hass: HomeAssistant,
+    mock_client: AsyncMock,
+) -> None:
+    """Manual setup is not blocked when SSDP already opened a pending discovery flow."""
+    with patch(SETUP_ENTRY, return_value=True):
+        ssdp_result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": SOURCE_SSDP},
+            data=_ssdp_info(),
+        )
+        assert ssdp_result["type"] is FlowResultType.FORM
+
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_HOST: MOCK_HOST, CONF_PORT: float(DEFAULT_PORT)},
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].unique_id == MOCK_SERIAL
 
 
