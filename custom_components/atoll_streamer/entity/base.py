@@ -46,14 +46,17 @@ class AtollStreamerEntity(CoordinatorEntity[AtollStreamerDataUpdateCoordinator])
         self,
         call: Callable[[AtollClient], Awaitable[Any]],
         translation_key: str,
+        *,
+        refresh: bool = True,
         **placeholders: str,
     ) -> None:
         """
-        Run a write against the device, then refresh the coordinator.
+        Run a write against the device, then optionally refresh the coordinator.
 
         Args:
             call: Receives the API client and performs the write.
             translation_key: Key of the exception message used when the write fails.
+            refresh: Refresh the coordinator immediately once the write succeeds.
             **placeholders: Values for that message's placeholders.
 
         Raises:
@@ -69,4 +72,5 @@ class AtollStreamerEntity(CoordinatorEntity[AtollStreamerDataUpdateCoordinator])
                 translation_placeholders=placeholders or None,
             ) from exception
 
-        await self.coordinator.async_request_refresh()
+        if refresh:
+            await self.coordinator.async_refresh()

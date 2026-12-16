@@ -82,6 +82,9 @@ async def test_media_player_controls(
     """Service calls forward to the corresponding AtollClient methods."""
     await hass.services.async_call(MEDIA_PLAYER_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: ENTITY_ID}, blocking=True)
     mock_client.power_off.assert_awaited_once()
+    state = hass.states.get(ENTITY_ID)
+    assert state is not None
+    assert state.state == MediaPlayerState.OFF
 
     await hass.services.async_call(MEDIA_PLAYER_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: ENTITY_ID}, blocking=True)
     mock_client.power_on.assert_awaited_once_with()

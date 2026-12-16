@@ -1,5 +1,6 @@
 """Media player for the ATOLL streamer."""
 
+from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -149,8 +150,18 @@ class AtollStreamerMediaPlayer(MediaPlayerEntity, AtollStreamerEntity):
         await self._async_write(lambda client: client.power_on(), "media_player_command_failed")
 
     async def async_turn_off(self) -> None:
-        """Put the device in network standby."""
-        await self._async_write(lambda client: client.power_off(), "media_player_command_failed")
+        """Put the device in network standby and update state optimistically."""
+        await self._async_write(lambda client: client.power_off(), "media_player_command_failed", refresh=False)
+        self.coordinator.async_set_updated_data(
+            replace(
+                self.coordinator.data,
+                state=replace(
+                    self._player,
+                    power=PowerState.NETWORK_STANDBY,
+                    playback=PlaybackState.STOPPED,
+                ),
+            ),
+        )
 
     async def async_set_volume_level(self, volume: float) -> None:
         """Set the volume."""
