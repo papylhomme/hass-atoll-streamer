@@ -26,11 +26,12 @@ over their local StreamSDK HTTP API.
 - **Reconfigurable**: Update the host or port anytime without removing the integration.
 - **Diagnostics**: Download redacted device and coordinator diagnostics for troubleshooting.
 
-**This integration sets up the following platform:**
+**This integration sets up the following platforms:**
 
 | Platform       | Description                                                          |
 | -------------- | -------------------------------------------------------------------- |
 | `media_player` | Power, volume, mute, physical input selection, and transport control |
+| `number`       | Hardware maximum volume limit (`0..100`, when supported by the unit) |
 
 > [!NOTE]
 > Streaming playback via DLNA / Music Assistant continues to work alongside this integration through Home Assistant's
@@ -77,6 +78,7 @@ If your ATOLL streamer is on the same network as Home Assistant, it will appear 
 - [Getting Started](docs/user/GETTING_STARTED.md)
 - [Configuration](docs/user/CONFIGURATION.md)
 - [Examples](docs/user/EXAMPLES.md)
+- [Roadmap](docs/development/ROADMAP.md)
 
 <!-- ha-marketplace:exclude-end -->
 

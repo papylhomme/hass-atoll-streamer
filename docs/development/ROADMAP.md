@@ -1,0 +1,44 @@
+# Roadmap
+
+Planned features and improvements for future releases of **Atoll Streamer**.
+
+## Media Browsing (`browse_media` and `play_media`)
+
+- `AtollClient.browse()`, `browse_all()`, and `play()` are already implemented and tested in
+  `custom_components/atoll_streamer/api/client.py`.
+- Wire `MediaPlayerEntityFeature.BROWSE_MEDIA` and `PLAY_MEDIA` into `AtollStreamerMediaPlayer`:
+  - Browse Internet Radio favorites (`atollfavorites:/airableRadios`), Airable services (Deezer, Qobuz, TIDAL, Amazon,
+    HIGHRESAUDIO), local playlists, and USB/UPnP folders.
+  - Handle `BrowseNode.interactive` gracefully (services requiring login in the ATOLL companion app) without submitting
+    forms.
+  - Respect pagination (`BrowseNode.next_start` / `has_more`) so large containers stay responsive.
+
+## Audio Stream Info (Diagnostic Sensors)
+
+- `PlayerState` already parses stream metadata from `player:player/data` (`activeResource`):
+  - `codec` (string, e.g. `flac`, `mp3`, or MIME type)
+  - `sample_rate` (Hz, e.g. `44100`, `88200`, `192000`)
+  - `bits_per_sample` (bit depth, e.g. `16`, `24`)
+  - `bit_rate` (bits/s)
+- Expose these as diagnostic `sensor` entities (`EntityCategory.DIAGNOSTIC`, disabled by default) so audiophile
+  dashboards and automations can inspect the active stream format.
+
+## Additional ATOLL Hardware Settings (`settings:/atoll/*`)
+
+Verified via `getRows settings:/atoll` on an SDA200 Signature (StreamSDK 2.7.2):
+
+| StreamSDK Node                          | Type   | Range / Values     | Device Label (FR)                     | Planned HA Entity                           |
+| --------------------------------------- | ------ | ------------------ | ------------------------------------- | ------------------------------------------- |
+| `settings:/atoll/maxVolume`             | `i32_` | `0..100`, step 1   | Limite de volume                      | **Implemented** (`number`, `CONFIG`)        |
+| `settings:/atoll/audioBalance`          | `i32_` | `-9..9`, step 1    | Balance                               | `number` (`EntityCategory.CONFIG`, slider)  |
+| `settings:/atoll/softvol`               | `bool` | `true` / `false`   | Volume de la sortie numérique         | `switch` (`EntityCategory.CONFIG`)          |
+| `settings:/atoll/menuEntries/*/enabled` | `bool` | per physical input | `coaxial1/2`, `line1/2`, `optical1/2` | Optional `switch` (`EntityCategory.CONFIG`) |
+
+- Every hardware-setting entity should degrade gracefully (omitted when the node returns `AtollApiError`), since pure
+  streamers without a built-in preamp/amp may not expose every `settings:/atoll/*` node.
+- **Do not expose** `settings:/atoll/deviceId` (internal hardware model selector).
+
+## Multi-Model Verification
+
+- Validate SSDP `manufacturer` strings, physical input lists (`ui:/localIn`), and `settings:/atoll/*` availability
+  across the rest of the ATOLL Signature lineup (ST200, ST300, SDA300, MS120).
