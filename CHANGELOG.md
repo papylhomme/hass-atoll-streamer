@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.2](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.1...v0.1.2) (2026-12-16)
+
+
+### 🎉 What's new
+
+* add french translations ([b6e80d4](https://github.com/papylhomme/hass-atoll-streamer/commit/b6e80d413d4cef9922dfdc8ee5d47970dc3bfa41))
+* add support for max level ([fe55846](https://github.com/papylhomme/hass-atoll-streamer/commit/fe55846da455ff19dd735963e3d6f6d73be81144))
+* fix config ([715b300](https://github.com/papylhomme/hass-atoll-streamer/commit/715b30066be44f773fd7472da423150ce9926b83))
+
+
+### 🐛 Fixed
+
+* **media_player:** refresh state immediately after commands and update turn_off optimistically ([a478ec7](https://github.com/papylhomme/hass-atoll-streamer/commit/a478ec76b21b45262159c1b7ed3001f51604d316))
+
 ## [0.1.1](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.0...v0.1.1) (2026-12-16)
 
 
