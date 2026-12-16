@@ -1,0 +1,65 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Saisissez l'adresse de votre streamer ATOLL. Consultez la [documentation]({documentation_url}) pour obtenir de l'aide.",
+        "data": {
+          "host": "Hôte",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Adresse IP ou nom d'hôte du streamer ATOLL sur votre réseau local.",
+          "port": "Port de l'API HTTP du streamer (par défaut : 80)."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Confirmer le streamer ATOLL",
+        "description": "Voulez-vous configurer {name} ({host}) ?"
+      },
+      "reconfigure": {
+        "description": "Mettre à jour les paramètres de connexion de ce streamer ATOLL.",
+        "data": {
+          "host": "Hôte",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Adresse IP ou nom d'hôte du streamer ATOLL sur votre réseau local.",
+          "port": "Port de l'API HTTP du streamer (par défaut : 80)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de se connecter au streamer.",
+      "unknown": "Une erreur inattendue s'est produite."
+    },
+    "abort": {
+      "already_configured": "Ce streamer est déjà configuré.",
+      "cannot_connect": "Impossible de se connecter au streamer découvert.",
+      "reconfigure_successful": "Paramètres de connexion mis à jour.",
+      "unique_id_mismatch": "L'appareil à cette adresse a un numéro de série différent.",
+      "unknown": "Une erreur inattendue s'est produite."
+    }
+  },
+  "entity": {
+    "number": {
+      "max_volume": {
+        "name": "Limite de volume"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Impossible de récupérer les données du streamer ATOLL."
+    },
+    "media_player_command_failed": {
+      "message": "Impossible d'envoyer la commande au streamer ATOLL."
+    },
+    "max_volume_set_failed": {
+      "message": "Impossible de définir la limite de volume sur le streamer ATOLL."
+    },
+    "invalid_source": {
+      "message": "{source} n'est pas une entrée disponible sur ce streamer."
+    }
+  }
+}
