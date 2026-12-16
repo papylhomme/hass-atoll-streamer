@@ -1,0 +1,55 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "description": "Enter the address of your ATOLL streamer. See the [documentation]({documentation_url}) for help.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the ATOLL streamer on your local network.",
+          "port": "HTTP API port on the streamer (default: 80)."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Confirm ATOLL streamer",
+        "description": "Do you want to set up {name} ({host})?"
+      },
+      "reconfigure": {
+        "description": "Update the connection details for this ATOLL streamer.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the ATOLL streamer on your local network.",
+          "port": "HTTP API port on the streamer (default: 80)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the streamer.",
+      "unknown": "An unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This streamer is already configured.",
+      "cannot_connect": "Unable to connect to the discovered streamer.",
+      "reconfigure_successful": "Connection settings updated.",
+      "unique_id_mismatch": "The device at this address has a different serial number.",
+      "unknown": "An unexpected error occurred."
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Failed to fetch data from the ATOLL streamer."
+    },
+    "media_player_command_failed": {
+      "message": "Failed to send command to the ATOLL streamer."
+    },
+    "invalid_source": {
+      "message": "{source} is not an available input on this streamer."
+    }
+  }
+}

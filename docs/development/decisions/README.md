@@ -7,7 +7,9 @@ How to write one: the `blueprint-decisions` skill, `references/decision-records.
 
 ## In force
 
-None yet.
+| Record                                                        | Decision                                                  | Rule |
+| ------------------------------------------------------------- | --------------------------------------------------------- | ---- |
+| [20261215-in-repo-api-client](20261215-in-repo-api-client.md) | Keep the ATOLL StreamSDK API client inside the repository | —    |
 
 ## History
 

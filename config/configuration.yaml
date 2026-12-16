@@ -62,6 +62,9 @@ webhook:
 # https://www.home-assistant.io/integrations/my/
 my:
 
+# https://www.home-assistant.io/integrations/ssdp/
+ssdp:
+
 # https://www.home-assistant.io/integrations/recorder/
 recorder:
   # Development-friendly database settings
@@ -142,4 +145,4 @@ logger:
     homeassistant.config_entries: info
 
     # Your integration debug logging - shows EVERYTHING from your integration
-    custom_components.ha_integration_domain: debug
+    custom_components.atoll_streamer: debug

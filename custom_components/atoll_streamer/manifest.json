@@ -1,0 +1,26 @@
+{
+  "domain": "atoll_streamer",
+  "name": "Atoll Streamer",
+  "categories": [
+    "media_entertainment.speakers_audio"
+  ],
+  "codeowners": [
+    "@papylhomme"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "ssdp"
+  ],
+  "documentation": "https://github.com/papylhomme/hass-atoll-streamer",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/papylhomme/hass-atoll-streamer/issues",
+  "requirements": [],
+  "ssdp": [
+    {
+      "manufacturer": "ATOLL Electronique",
+      "st": "upnp:rootdevice"
+    }
+  ],
+  "version": "0.1.0"
+}

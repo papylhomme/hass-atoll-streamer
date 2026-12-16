@@ -1,19 +1,54 @@
-"""Shared fixtures for the ha_integration_domain tests."""
+"""Shared fixtures for the atoll_streamer tests."""
 
 from collections.abc import Generator
 import logging
-from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.ha_integration_domain.const import DOMAIN
-from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+from custom_components.atoll_streamer.api import DeviceInfo, ItemKind, MediaItem, PlaybackState, PlayerState, PowerState
+from custom_components.atoll_streamer.const import DEFAULT_PORT, DOMAIN
+from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
 
-# The response the demo endpoint returns; the client turns it into the device payload.
-API_RESPONSE: dict[str, Any] = {"userId": 1, "id": 1, "title": "demo", "body": "demo"}
+MOCK_HOST = "192.168.2.50"
+MOCK_SERIAL = "2117000579"
+MOCK_MAC = "aa:bb:cc:dd:ee:ff"
+
+MOCK_DEVICE_INFO = DeviceInfo(
+    name="SDA200 Salon",
+    manufacturer="ATOLL Electronique",
+    model="SDA200",
+    serial_number=MOCK_SERIAL,
+    mac_address=MOCK_MAC,
+    firmware="1.5.2",
+)
+
+MOCK_INPUTS: list[MediaItem] = [
+    MediaItem(
+        kind=ItemKind.AUDIO,
+        title="Optical 1",
+        path="localIn:optical1",
+        raw={"type": "audio", "title": "Optical 1", "path": "localIn:optical1"},
+    ),
+    MediaItem(
+        kind=ItemKind.AUDIO,
+        title="Coaxial 1",
+        path="localIn:coaxial1",
+        raw={"type": "audio", "title": "Coaxial 1", "path": "localIn:coaxial1"},
+    ),
+]
+
+MOCK_PLAYER_STATE = PlayerState(
+    power=PowerState.ONLINE,
+    playback=PlaybackState.PLAYING,
+    volume=25,
+    muted=False,
+    current=MOCK_INPUTS[0],
+    duration_ms=240_000,
+    position_ms=60_000,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -31,32 +66,37 @@ def fail_on_deprecation_report(caplog: pytest.LogCaptureFixture) -> Generator[No
 
 
 @pytest.fixture
-def mock_api() -> Generator[AsyncMock]:
-    """Replace the client's HTTP layer, keeping its payload logic under test."""
-    with patch(
-        "custom_components.ha_integration_domain.api.client.IntegrationBlueprintApiClient._api_wrapper",
-        new_callable=AsyncMock,
-        return_value=API_RESPONSE,
-    ) as api_wrapper:
-        yield api_wrapper
+def mock_client() -> Generator[AsyncMock]:
+    """Patch AtollClient across the integration and config flow."""
+    client = AsyncMock()
+    client.get_device_info.return_value = MOCK_DEVICE_INFO
+    client.get_state.return_value = MOCK_PLAYER_STATE
+    client.get_inputs.return_value = list(MOCK_INPUTS)
+    with (
+        patch("custom_components.atoll_streamer.AtollClient", return_value=client),
+        patch(
+            "custom_components.atoll_streamer.config_flow_handler.config_flow.AtollClient",
+            return_value=client,
+        ),
+    ):
+        yield client
 
 
 @pytest.fixture
-def config_entry(request: pytest.FixtureRequest) -> MockConfigEntry:
-    """Return a config entry for this integration; parametrize it indirectly to set its options."""
+def config_entry() -> MockConfigEntry:
+    """Return a config entry for this integration."""
     return MockConfigEntry(
         domain=DOMAIN,
-        title="demo",
-        unique_id="demo",
-        data={CONF_USERNAME: "demo", CONF_PASSWORD: "secret"},
-        options=getattr(request, "param", {}),
+        title="SDA200 Salon",
+        unique_id=MOCK_SERIAL,
+        data={CONF_HOST: MOCK_HOST, CONF_PORT: DEFAULT_PORT},
     )
 
 
 @pytest.fixture
 async def init_integration(
     hass: HomeAssistant,
-    mock_api: AsyncMock,
+    mock_client: AsyncMock,
     config_entry: MockConfigEntry,
 ) -> MockConfigEntry:
     """
