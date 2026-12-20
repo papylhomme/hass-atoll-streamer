@@ -94,6 +94,15 @@
     },
     "invalid_source": {
       "message": "{source} n'est pas une entrée disponible sur ce streamer."
+    },
+    "browse_failed": {
+      "message": "Impossible de parcourir les médias sur le streamer ATOLL."
+    },
+    "browse_login_required": {
+      "message": "Connectez-vous via l'application ATOLL pour parcourir ce service."
+    },
+    "invalid_media_id": {
+      "message": "{media_id} n'est pas un média lisible sur ce streamer."
     }
   }
 }

@@ -94,6 +94,15 @@
     },
     "invalid_source": {
       "message": "{source} is not an available input on this streamer."
+    },
+    "browse_failed": {
+      "message": "Failed to browse media on the ATOLL streamer."
+    },
+    "browse_login_required": {
+      "message": "Sign in via the ATOLL companion app to browse this service."
+    },
+    "invalid_media_id": {
+      "message": "{media_id} is not a playable media item on this streamer."
     }
   }
 }

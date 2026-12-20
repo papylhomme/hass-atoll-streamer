@@ -2,16 +2,17 @@
 
 Planned features and improvements for future releases of **Atoll Streamer**.
 
-## Media Browsing (`browse_media` and `play_media`)
+## Media Browsing (`browse_media` and `play_media`) — Implemented
 
-- `AtollClient.browse()`, `browse_all()`, and `play()` are already implemented and tested in
-  `custom_components/atoll_streamer/api/client.py`.
-- Wire `MediaPlayerEntityFeature.BROWSE_MEDIA` and `PLAY_MEDIA` into `AtollStreamerMediaPlayer`:
-  - Browse Internet Radio favorites (`atollfavorites:/airableRadios`), Airable services (Deezer, Qobuz, TIDAL, Amazon,
-    HIGHRESAUDIO), local playlists, and USB/UPnP folders.
-  - Handle `BrowseNode.interactive` gracefully (services requiring login in the ATOLL companion app) without submitting
-    forms.
-  - Respect pagination (`BrowseNode.next_start` / `has_more`) so large containers stay responsive.
+- `AtollStreamerMediaPlayer` exposes `MediaPlayerEntityFeature.BROWSE_MEDIA` and `PLAY_MEDIA`, backed by
+  `AtollClient.browse()` and `AtollClient.play()`:
+  - Browse Internet Radio (`ui:/airable_radios` and `atollfavorites:/airableRadios`), Airable services (Deezer, Qobuz,
+    TIDAL, Amazon, HIGHRESAUDIO), local playlists, and USB/UPnP folders.
+  - Handle `BrowseNode.interactive` gracefully (services requiring login in the ATOLL companion app) with a localized
+    inline notice container (keeping the Media Browser dialog open) and without submitting forms or exposing
+    destructive actions.
+  - Respect pagination (`BrowseNode.next_start` / `has_more`) with synthetic `"Next page"` folders so large containers
+    stay responsive.
 
 ## Audio Stream Info (Diagnostic Sensors) — Implemented
 

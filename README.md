@@ -23,6 +23,8 @@ over their local StreamSDK HTTP API.
   Line, etc.) — capabilities not exposed by generic DLNA.
 - **Volume & Transport**: Control volume, mute, play/pause, stop, and next/previous track, and view now-playing
   metadata.
+- **Media Browsing**: Browse and play Internet Radio, Airable streaming services, local playlists, USB storage, and
+  UPnP servers directly from Home Assistant's Media Browser.
 - **Reconfigurable**: Update the host or port anytime without removing the integration.
 - **Diagnostics**: Download redacted device and coordinator diagnostics for troubleshooting.
 
@@ -30,7 +32,7 @@ over their local StreamSDK HTTP API.
 
 | Platform       | Description                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| `media_player` | Power, volume, mute, physical input selection, and transport control                            |
+| `media_player` | Power, volume, mute, physical input selection, transport control, and media browsing            |
 | `number`       | Hardware maximum volume limit (`0..100`) and audio balance (`-9..9`)                            |
 | `sensor`       | Diagnostic audio stream format sensors (codec, sample rate, bit depth, bit rate; disabled def.) |
 | `switch`       | Digital output volume control (`softvol`) and per-input enable/disable toggles                  |
@@ -98,7 +100,8 @@ If your ATOLL streamer is on the same network as Home Assistant, it will appear 
 >   and translations
 > - **Real-device testing:** verified on an ATOLL SDA200 Signature over local network (SSDP discovery and live
 >   `media_player` entity)
-> - **Known limitations:** media browsing (`browse_media`) is not yet implemented; polling runs every 5 seconds.
+> - **Known limitations:** polling runs every 5 seconds; Airable services that require login must be authenticated in
+>   the ATOLL companion app.
 >
 > If you encounter unexpected behavior, please [open an issue](../../issues) on GitHub.
 
