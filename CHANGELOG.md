@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.3...v0.1.4) (2026-12-20)
+
+
+### 🐛 Fixed
+
+* **api:** discover hardware settings via model-filtered ui:/settings ([61ada22](https://github.com/papylhomme/hass-atoll-streamer/commit/61ada2217d0ca83375b5520e5584b47ff35bdba7))
+
 ## [0.1.3](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.2...v0.1.3) (2026-12-20)
 
 
