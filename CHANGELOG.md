@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.2...v0.1.3) (2026-12-20)
+
+
+### 🎉 What's new
+
+* add audio balance, softvol, and per-input enable hardware settings ([3ccd178](https://github.com/papylhomme/hass-atoll-streamer/commit/3ccd178565207a990ae35794e7b50895f899cb59))
+
 ## [0.1.2](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.1...v0.1.2) (2026-12-16)
 
 
