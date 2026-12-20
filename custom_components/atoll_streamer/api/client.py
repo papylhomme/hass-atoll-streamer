@@ -21,7 +21,6 @@ PATH_PLAYER_DATA = "player:player/data"
 PATH_PLAYER_PLAYTIME = "player:player/data/playTime"
 PATH_PLAYER_CONTROL = "player:player/control"
 PATH_VOLUME = "player:volume"
-PATH_ATOLL_SETTINGS = "settings:/atoll"
 PATH_MAX_VOLUME = "settings:/atoll/maxVolume"
 PATH_AUDIO_BALANCE = "settings:/atoll/audioBalance"
 PATH_SOFTVOL = "settings:/atoll/softvol"
@@ -251,9 +250,16 @@ class AtollClient:
         return int(value) if value is not None else None
 
     async def get_hardware_settings(self) -> HardwareSettings:
-        """Return ATOLL hardware settings (max volume, balance, softvol) in one request."""
+        """
+        Return ATOLL hardware settings exposed by the active model in one request.
+
+        Reads ``ui:/settings`` rather than ``settings:/atoll`` because StreamSDK
+        registers the full cross-model ``settings:/atoll/*`` schema on every unit
+        (for example ``audioBalance`` is a silent no-op on the SDA200), whereas
+        ``ui:/settings`` only includes the settings active on this hardware.
+        """
         try:
-            data = await self.get_rows(PATH_ATOLL_SETTINGS, 0, 100)
+            data = await self.get_rows(PATH_UI_SETTINGS, 0, 100)
         except AtollApiError:
             return HardwareSettings()
         max_volume: int | None = None

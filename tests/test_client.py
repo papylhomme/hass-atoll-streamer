@@ -61,7 +61,7 @@ class FakeDevice:
             ("getRows", f"{AIRABLE_ROOT}/deezer/charts/tracks", "3"): "charts_page2",
             ("getData", "player:player/data/playTime", None): "playtime",
             ("getData", "settings:/atoll/maxVolume", None): "max_volume",
-            ("getRows", "settings:/atoll", None): "atoll_settings",
+            ("getRows", "ui:/settings", None): "ui_settings",
             ("getRows", "settings:/atoll/menuEntries", None): "menu_entries",
             ("getData", "settings:/atoll/menuEntries/coaxial1/enabled", None): "bool_true",
             ("getData", "settings:/atoll/menuEntries/line1/enabled", None): "bool_false",
@@ -401,14 +401,42 @@ async def test_hostname_403_without_resolution(server: TestServer) -> None:
 
 
 async def test_get_hardware_settings(client: AtollClient) -> None:
-    """Batched getRows('settings:/atoll') parses maxVolume, audioBalance, and softvol."""
+    """Batched getRows('ui:/settings') parses only the hardware settings exposed by the model."""
+    settings = await client.get_hardware_settings()
+    assert settings == HardwareSettings(max_volume=60, audio_balance=None, softvol=False)
+
+
+async def test_get_hardware_settings_with_audio_balance(client: AtollClient, device: FakeDevice) -> None:
+    """Models whose ui:/settings exposes settings:/atoll/audioBalance populate audio_balance."""
+    device.state_override["ui:/settings"] = json.dumps(
+        {
+            "rowsCount": 3,
+            "rows": [
+                {
+                    "type": "value",
+                    "path": "settings:/atoll/maxVolume",
+                    "value": {"type": "i32_", "i32_": 60},
+                },
+                {
+                    "type": "value",
+                    "path": "settings:/atoll/audioBalance",
+                    "value": {"type": "i32_", "i32_": -2},
+                },
+                {
+                    "type": "value",
+                    "path": "settings:/atoll/softvol",
+                    "value": {"type": "bool_", "bool_": True},
+                },
+            ],
+        }
+    )
     settings = await client.get_hardware_settings()
     assert settings == HardwareSettings(max_volume=60, audio_balance=-2, softvol=True)
 
 
 async def test_get_hardware_settings_unsupported(client: AtollClient, device: FakeDevice) -> None:
-    """Devices without settings:/atoll degrade gracefully to an empty HardwareSettings."""
-    device.routes.pop(("getRows", "settings:/atoll", None))
+    """Devices without ui:/settings degrade gracefully to an empty HardwareSettings."""
+    device.routes.pop(("getRows", "ui:/settings", None))
     assert await client.get_hardware_settings() == HardwareSettings()
 
 

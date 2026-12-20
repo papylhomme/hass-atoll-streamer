@@ -25,17 +25,19 @@ Planned features and improvements for future releases of **Atoll Streamer**.
 
 ## Additional ATOLL Hardware Settings (`settings:/atoll/*`)
 
-Verified via `getRows settings:/atoll` on an SDA200 Signature (StreamSDK 2.7.2):
+Discovered via `getRows ui:/settings` (model-filtered) rather than raw `settings:/atoll` (which registers the full
+cross-model schema on StreamSDK 2.7.2, including silent no-ops like `audioBalance` on an SDA200 Signature):
 
-| StreamSDK Node                          | Type   | Range / Values     | Device Label (FR)                     | Status                                              |
-| --------------------------------------- | ------ | ------------------ | ------------------------------------- | --------------------------------------------------- |
-| `settings:/atoll/maxVolume`             | `i32_` | `0..100`, step 1   | Limite de volume                      | **Implemented** (`number`, `CONFIG`)                |
-| `settings:/atoll/audioBalance`          | `i32_` | `-9..9`, step 1    | Balance                               | **Implemented** (`number`, `CONFIG`, slider)        |
-| `settings:/atoll/softvol`               | `bool` | `true` / `false`   | Volume de la sortie numérique         | **Implemented** (`switch`, `CONFIG`)                |
-| `settings:/atoll/menuEntries/*/enabled` | `bool` | per physical input | `coaxial1/2`, `line1/2`, `optical1/2` | **Implemented** (`switch`, `CONFIG`, disabled def.) |
+| StreamSDK Node                          | Type   | Range / Values     | Device Label (FR)                     | Status                                                       |
+| --------------------------------------- | ------ | ------------------ | ------------------------------------- | ------------------------------------------------------------ |
+| `settings:/atoll/maxVolume`             | `i32_` | `0..100`, step 1   | Limite de volume                      | **Implemented** (`number`, `CONFIG`)                         |
+| `settings:/atoll/audioBalance`          | `i32_` | `-9..9`, step 1    | Balance                               | **Implemented** (`number`, `CONFIG`, slider; model-filtered) |
+| `settings:/atoll/softvol`               | `bool` | `true` / `false`   | Volume de la sortie numérique         | **Implemented** (`switch`, `CONFIG`)                         |
+| `settings:/atoll/menuEntries/*/enabled` | `bool` | per physical input | `coaxial1/2`, `line1/2`, `optical1/2` | **Implemented** (`switch`, `CONFIG`, disabled def.)          |
 
-- Every hardware-setting entity should degrade gracefully (omitted when the node returns `AtollApiError`), since pure
-  streamers without a built-in preamp/amp may not expose every `settings:/atoll/*` node.
+- Every hardware-setting entity degrades gracefully: `get_hardware_settings()` reads `ui:/settings`, so models that do
+  not expose a node (such as `audioBalance` on the SDA200, or `maxVolume` on pure streamers without a built-in
+  preamp/amp) omit the entity automatically.
 - **Do not expose** `settings:/atoll/deviceId` (internal hardware model selector).
 
 ## Multi-Model Verification
