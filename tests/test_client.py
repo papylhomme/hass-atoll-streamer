@@ -18,6 +18,7 @@ from custom_components.atoll_streamer.api import (
     AtollConnectionError,
     AtollError,
     AtollUnsafeOperationError,
+    HardwareSettings,
     ItemKind,
     MediaItem,
     PlaybackState,
@@ -60,6 +61,11 @@ class FakeDevice:
             ("getRows", f"{AIRABLE_ROOT}/deezer/charts/tracks", "3"): "charts_page2",
             ("getData", "player:player/data/playTime", None): "playtime",
             ("getData", "settings:/atoll/maxVolume", None): "max_volume",
+            ("getRows", "settings:/atoll", None): "atoll_settings",
+            ("getRows", "settings:/atoll/menuEntries", None): "menu_entries",
+            ("getData", "settings:/atoll/menuEntries/coaxial1/enabled", None): "bool_true",
+            ("getData", "settings:/atoll/menuEntries/line1/enabled", None): "bool_false",
+            ("getData", "settings:/atoll/menuEntries/optical1/enabled", None): "bool_true",
         }
 
     async def handle(self, request: web.Request) -> web.Response:
@@ -92,6 +98,16 @@ class FakeDevice:
         if name == "max_volume":
             return web.Response(
                 text='{"value":{"type":"i32_","i32_":60},"type":"value"}',
+                content_type="application/json",
+            )
+        if name == "bool_true":
+            return web.Response(
+                text='{"value":{"type":"bool_","bool_":true},"type":"value"}',
+                content_type="application/json",
+            )
+        if name == "bool_false":
+            return web.Response(
+                text='{"value":{"type":"bool_","bool_":false},"type":"value"}',
                 content_type="application/json",
             )
         if name is None:
@@ -382,3 +398,69 @@ async def test_hostname_403_without_resolution(server: TestServer) -> None:
         session.get(f"http://localhost:{server.port}/api/getData?path=x") as response,
     ):
         assert response.status == 403
+
+
+async def test_get_hardware_settings(client: AtollClient) -> None:
+    """Batched getRows('settings:/atoll') parses maxVolume, audioBalance, and softvol."""
+    settings = await client.get_hardware_settings()
+    assert settings == HardwareSettings(max_volume=60, audio_balance=-2, softvol=True)
+
+
+async def test_get_hardware_settings_unsupported(client: AtollClient, device: FakeDevice) -> None:
+    """Devices without settings:/atoll degrade gracefully to an empty HardwareSettings."""
+    device.routes.pop(("getRows", "settings:/atoll", None))
+    assert await client.get_hardware_settings() == HardwareSettings()
+
+
+async def test_get_menu_entries_containers(client: AtollClient) -> None:
+    """Container rows under settings:/atoll/menuEntries resolve each child enabled flag."""
+    entries = await client.get_menu_entries()
+    assert entries == {"coaxial1": True, "line1": False, "optical1": True}
+
+
+async def test_get_menu_entries_flat_rows(client: AtollClient, device: FakeDevice) -> None:
+    """Flat .../enabled rows under settings:/atoll/menuEntries are parsed without extra calls."""
+    device.state_override["settings:/atoll/menuEntries"] = json.dumps(
+        {
+            "rowsCount": 2,
+            "rows": [
+                {
+                    "type": "value",
+                    "path": "settings:/atoll/menuEntries/optical1/enabled",
+                    "value": {"type": "bool_", "bool_": True},
+                },
+                {
+                    "type": "value",
+                    "path": "settings:/atoll/menuEntries/line2/enabled",
+                    "value": {"type": "bool_", "bool_": False},
+                },
+            ],
+        }
+    )
+    assert await client.get_menu_entries() == {"optical1": True, "line2": False}
+
+
+async def test_get_menu_entries_unsupported(client: AtollClient, device: FakeDevice) -> None:
+    """Devices without settings:/atoll/menuEntries return an empty dict."""
+    device.routes.pop(("getRows", "settings:/atoll/menuEntries", None))
+    assert await client.get_menu_entries() == {}
+
+
+async def test_hardware_settings_writes_and_validation(client: AtollClient, device: FakeDevice) -> None:
+    """Audio balance, softvol, and menu entry writes validate bounds and send typed payloads."""
+    await client.set_audio_balance(4)
+    await client.set_softvol(False)
+    await client.set_menu_entry_enabled("optical1", False)
+
+    assert device.writes == [
+        ("settings:/atoll/audioBalance", "value", {"type": "i32_", "i32_": 4}),
+        ("settings:/atoll/softvol", "value", {"type": "bool_", "bool_": False}),
+        ("settings:/atoll/menuEntries/optical1/enabled", "value", {"type": "bool_", "bool_": False}),
+    ]
+
+    with pytest.raises(ValueError, match="audio balance"):
+        await client.set_audio_balance(10)
+    with pytest.raises(ValueError, match="audio balance"):
+        await client.set_audio_balance(-10)
+    with pytest.raises(ValueError, match="Invalid menu entry"):
+        await client.set_menu_entry_enabled("../bad", True)

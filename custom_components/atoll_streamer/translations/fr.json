@@ -45,6 +45,17 @@
     "number": {
       "max_volume": {
         "name": "Limite de volume"
+      },
+      "audio_balance": {
+        "name": "Balance"
+      }
+    },
+    "switch": {
+      "softvol": {
+        "name": "Volume de la sortie numérique"
+      },
+      "input_enabled": {
+        "name": "Entrée {input}"
       }
     }
   },
@@ -57,6 +68,15 @@
     },
     "max_volume_set_failed": {
       "message": "Impossible de définir la limite de volume sur le streamer ATOLL."
+    },
+    "audio_balance_set_failed": {
+      "message": "Impossible de définir la balance sur le streamer ATOLL."
+    },
+    "softvol_set_failed": {
+      "message": "Impossible de modifier le volume de la sortie numérique sur le streamer ATOLL."
+    },
+    "input_enabled_set_failed": {
+      "message": "Impossible de modifier l'entrée {input} sur le streamer ATOLL."
     },
     "invalid_source": {
       "message": "{source} n'est pas une entrée disponible sur ce streamer."

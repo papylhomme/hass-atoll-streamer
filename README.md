@@ -28,10 +28,11 @@ over their local StreamSDK HTTP API.
 
 **This integration sets up the following platforms:**
 
-| Platform       | Description                                                          |
-| -------------- | -------------------------------------------------------------------- |
-| `media_player` | Power, volume, mute, physical input selection, and transport control |
-| `number`       | Hardware maximum volume limit (`0..100`, when supported by the unit) |
+| Platform       | Description                                                                    |
+| -------------- | ------------------------------------------------------------------------------ |
+| `media_player` | Power, volume, mute, physical input selection, and transport control           |
+| `number`       | Hardware maximum volume limit (`0..100`) and audio balance (`-9..9`)           |
+| `switch`       | Digital output volume control (`softvol`) and per-input enable/disable toggles |
 
 > [!NOTE]
 > Streaming playback via DLNA / Music Assistant continues to work alongside this integration through Home Assistant's

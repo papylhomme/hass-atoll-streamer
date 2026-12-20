@@ -27,12 +27,12 @@ Planned features and improvements for future releases of **Atoll Streamer**.
 
 Verified via `getRows settings:/atoll` on an SDA200 Signature (StreamSDK 2.7.2):
 
-| StreamSDK Node                          | Type   | Range / Values     | Device Label (FR)                     | Planned HA Entity                           |
-| --------------------------------------- | ------ | ------------------ | ------------------------------------- | ------------------------------------------- |
-| `settings:/atoll/maxVolume`             | `i32_` | `0..100`, step 1   | Limite de volume                      | **Implemented** (`number`, `CONFIG`)        |
-| `settings:/atoll/audioBalance`          | `i32_` | `-9..9`, step 1    | Balance                               | `number` (`EntityCategory.CONFIG`, slider)  |
-| `settings:/atoll/softvol`               | `bool` | `true` / `false`   | Volume de la sortie numérique         | `switch` (`EntityCategory.CONFIG`)          |
-| `settings:/atoll/menuEntries/*/enabled` | `bool` | per physical input | `coaxial1/2`, `line1/2`, `optical1/2` | Optional `switch` (`EntityCategory.CONFIG`) |
+| StreamSDK Node                          | Type   | Range / Values     | Device Label (FR)                     | Status                                              |
+| --------------------------------------- | ------ | ------------------ | ------------------------------------- | --------------------------------------------------- |
+| `settings:/atoll/maxVolume`             | `i32_` | `0..100`, step 1   | Limite de volume                      | **Implemented** (`number`, `CONFIG`)                |
+| `settings:/atoll/audioBalance`          | `i32_` | `-9..9`, step 1    | Balance                               | **Implemented** (`number`, `CONFIG`, slider)        |
+| `settings:/atoll/softvol`               | `bool` | `true` / `false`   | Volume de la sortie numérique         | **Implemented** (`switch`, `CONFIG`)                |
+| `settings:/atoll/menuEntries/*/enabled` | `bool` | per physical input | `coaxial1/2`, `line1/2`, `optical1/2` | **Implemented** (`switch`, `CONFIG`, disabled def.) |
 
 - Every hardware-setting entity should degrade gracefully (omitted when the node returns `AtollApiError`), since pure
   streamers without a built-in preamp/amp may not expose every `settings:/atoll/*` node.

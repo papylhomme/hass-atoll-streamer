@@ -3,6 +3,17 @@
     "number": {
       "max_volume": {
         "default": "mdi:volume-high"
+      },
+      "audio_balance": {
+        "default": "mdi:scale-balance"
+      }
+    },
+    "switch": {
+      "softvol": {
+        "default": "mdi:volume-medium"
+      },
+      "input_enabled": {
+        "default": "mdi:audio-input-rca"
       }
     }
   }

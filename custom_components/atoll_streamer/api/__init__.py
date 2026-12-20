@@ -13,7 +13,16 @@ in the integration imports this package.
 
 from .client import AtollClient
 from .exceptions import AtollApiError, AtollConnectionError, AtollError, AtollUnsafeOperationError
-from .models import BrowseNode, DeviceInfo, ItemKind, MediaItem, PlaybackState, PlayerState, PowerState
+from .models import (
+    BrowseNode,
+    DeviceInfo,
+    HardwareSettings,
+    ItemKind,
+    MediaItem,
+    PlaybackState,
+    PlayerState,
+    PowerState,
+)
 
 __all__ = [
     "AtollApiError",
@@ -23,6 +32,7 @@ __all__ = [
     "AtollUnsafeOperationError",
     "BrowseNode",
     "DeviceInfo",
+    "HardwareSettings",
     "ItemKind",
     "MediaItem",
     "PlaybackState",

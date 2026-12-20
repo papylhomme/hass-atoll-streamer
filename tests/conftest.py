@@ -7,7 +7,15 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.atoll_streamer.api import DeviceInfo, ItemKind, MediaItem, PlaybackState, PlayerState, PowerState
+from custom_components.atoll_streamer.api import (
+    DeviceInfo,
+    HardwareSettings,
+    ItemKind,
+    MediaItem,
+    PlaybackState,
+    PlayerState,
+    PowerState,
+)
 from custom_components.atoll_streamer.const import DEFAULT_PORT, DOMAIN
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
@@ -50,6 +58,18 @@ MOCK_PLAYER_STATE = PlayerState(
     position_ms=60_000,
 )
 
+MOCK_HARDWARE_SETTINGS = HardwareSettings(
+    max_volume=60,
+    audio_balance=-2,
+    softvol=True,
+)
+
+MOCK_MENU_ENTRIES: dict[str, bool] = {
+    "coaxial1": True,
+    "line1": False,
+    "optical1": True,
+}
+
 
 @pytest.fixture(autouse=True)
 def fail_on_deprecation_report(caplog: pytest.LogCaptureFixture) -> Generator[None]:
@@ -73,6 +93,8 @@ def mock_client() -> Generator[AsyncMock]:
     client.get_state.return_value = MOCK_PLAYER_STATE
     client.get_inputs.return_value = list(MOCK_INPUTS)
     client.get_max_volume.return_value = 60
+    client.get_hardware_settings.return_value = MOCK_HARDWARE_SETTINGS
+    client.get_menu_entries.return_value = dict(MOCK_MENU_ENTRIES)
     with (
         patch("custom_components.atoll_streamer.AtollClient", return_value=client),
         patch(

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, Self
 import aiohttp
 
 from .exceptions import AtollApiError, AtollConnectionError, AtollError, AtollUnsafeOperationError
-from .models import BrowseNode, DeviceInfo, MediaItem, PlaybackState, PlayerState, PowerState
+from .models import BrowseNode, DeviceInfo, HardwareSettings, MediaItem, PlaybackState, PlayerState, PowerState
 
 if TYPE_CHECKING:
     from types import TracebackType
@@ -21,7 +21,11 @@ PATH_PLAYER_DATA = "player:player/data"
 PATH_PLAYER_PLAYTIME = "player:player/data/playTime"
 PATH_PLAYER_CONTROL = "player:player/control"
 PATH_VOLUME = "player:volume"
+PATH_ATOLL_SETTINGS = "settings:/atoll"
 PATH_MAX_VOLUME = "settings:/atoll/maxVolume"
+PATH_AUDIO_BALANCE = "settings:/atoll/audioBalance"
+PATH_SOFTVOL = "settings:/atoll/softvol"
+PATH_MENU_ENTRIES = "settings:/atoll/menuEntries"
 PATH_MUTE = "settings:/mediaPlayer/mute"
 PATH_LOCAL_IN = "ui:/localIn"
 PATH_UI_ROOT = "ui:"
@@ -34,6 +38,8 @@ DEFAULT_BROWSE_LIMIT = 50
 MAX_REDIRECTS = 5
 _DEFAULT_PAGE_SIZE = 50
 _MAX_VOLUME = 100
+_MIN_BALANCE = -9
+_MAX_BALANCE = 9
 
 
 class AtollClient:
@@ -244,6 +250,69 @@ class AtollClient:
         value = (data.get("value") or {}).get("i32_")
         return int(value) if value is not None else None
 
+    async def get_hardware_settings(self) -> HardwareSettings:
+        """Return ATOLL hardware settings (max volume, balance, softvol) in one request."""
+        try:
+            data = await self.get_rows(PATH_ATOLL_SETTINGS, 0, 100)
+        except AtollApiError:
+            return HardwareSettings()
+        max_volume: int | None = None
+        audio_balance: int | None = None
+        softvol: bool | None = None
+        for row in data.get("rows", []):
+            path = row.get("path")
+            value = row.get("value") or {}
+            if path == PATH_MAX_VOLUME and value.get("i32_") is not None:
+                max_volume = int(value["i32_"])
+            elif path == PATH_AUDIO_BALANCE and value.get("i32_") is not None:
+                audio_balance = int(value["i32_"])
+            elif path == PATH_SOFTVOL and value.get("bool_") is not None:
+                softvol = bool(value["bool_"])
+        return HardwareSettings(
+            max_volume=max_volume,
+            audio_balance=audio_balance,
+            softvol=softvol,
+        )
+
+    async def get_menu_entries(self) -> dict[str, bool]:
+        """Return the enabled state of each physical input under ``settings:/atoll/menuEntries``."""
+        try:
+            data = await self.get_rows(PATH_MENU_ENTRIES, 0, 100)
+        except AtollApiError:
+            return {}
+        entries: dict[str, bool] = {}
+        containers: list[tuple[str, str]] = []
+        prefix = f"{PATH_MENU_ENTRIES}/"
+        for row in data.get("rows", []):
+            path = row.get("path")
+            if not isinstance(path, str) or not path.startswith(prefix):
+                continue
+            rel = path[len(prefix) :]
+            value = row.get("value") or {}
+            if rel.endswith("/enabled") and value.get("bool_") is not None:
+                entry_id = rel.removesuffix("/enabled")
+                if entry_id and "/" not in entry_id:
+                    entries[entry_id] = bool(value["bool_"])
+            elif "/" not in rel and row.get("type") == "container":
+                containers.append((rel, f"{path}/enabled"))
+        if containers:
+            results = await asyncio.gather(
+                *(self._get_bool_node(enabled_path) for _, enabled_path in containers),
+            )
+            for (entry_id, _), enabled in zip(containers, results, strict=True):
+                if enabled is not None:
+                    entries[entry_id] = enabled
+        return entries
+
+    async def _get_bool_node(self, path: str) -> bool | None:
+        """Read a single boolean node, returning None if the device rejects the path."""
+        try:
+            data = await self.get_data(path)
+        except AtollApiError:
+            return None
+        value = (data.get("value") or {}).get("bool_")
+        return bool(value) if value is not None else None
+
     async def get_inputs(self) -> list[MediaItem]:
         """Return the enabled physical inputs (optical, coaxial, line...)."""
         return list((await self.browse(PATH_LOCAL_IN)).children)
@@ -284,6 +353,28 @@ class AtollClient:
             msg = "max volume must be between 0 and 100"
             raise ValueError(msg)
         await self.set_data(PATH_MAX_VOLUME, "value", {"type": "i32_", "i32_": level})
+
+    async def set_audio_balance(self, balance: int) -> None:
+        """Set the audio balance (-9..9)."""
+        if not _MIN_BALANCE <= balance <= _MAX_BALANCE:
+            msg = f"audio balance must be between {_MIN_BALANCE} and {_MAX_BALANCE}"
+            raise ValueError(msg)
+        await self.set_data(PATH_AUDIO_BALANCE, "value", {"type": "i32_", "i32_": balance})
+
+    async def set_softvol(self, enabled: bool) -> None:
+        """Enable or disable digital output volume control (softvol)."""
+        await self.set_data(PATH_SOFTVOL, "value", {"type": "bool_", "bool_": enabled})
+
+    async def set_menu_entry_enabled(self, entry_id: str, enabled: bool) -> None:
+        """Enable or disable a physical input in the streamer menu."""
+        if not entry_id or "/" in entry_id or ".." in entry_id:
+            msg = f"Invalid menu entry id: {entry_id!r}"
+            raise ValueError(msg)
+        await self.set_data(
+            f"{PATH_MENU_ENTRIES}/{entry_id}/enabled",
+            "value",
+            {"type": "bool_", "bool_": enabled},
+        )
 
     async def set_mute(self, muted: bool) -> None:
         """Mute or unmute."""

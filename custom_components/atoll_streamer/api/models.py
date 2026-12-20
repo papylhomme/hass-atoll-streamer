@@ -135,6 +135,16 @@ class BrowseNode:
 
 
 @dataclass(frozen=True, slots=True)
+class HardwareSettings:
+    """Hardware configuration nodes exposed under ``settings:/atoll``."""
+
+    max_volume: int | None = None
+    audio_balance: int | None = None
+    softvol: bool | None = None
+    menu_entries: dict[str, bool] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
 class PlayerState:
     """Snapshot of power, volume and now-playing."""
 

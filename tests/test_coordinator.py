@@ -20,21 +20,21 @@ ENTITY_ID = "media_player.sda200_salon"
 async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory, delta: timedelta) -> None:
     freezer.tick(delta)
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
 
 async def test_unreachable_device_is_logged_as_information(
     hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
     init_integration: MockConfigEntry,
     mock_client: AsyncMock,
-    freezer: FrozenDateTimeFactory,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A device that does not answer makes entities unavailable without an error in the log."""
     mock_client.get_state.side_effect = AtollConnectionError("timeout")
 
     with caplog.at_level(logging.INFO, logger=LOGGER.name):
-        await _tick(hass, freezer, UPDATE_INTERVAL)
+        await _tick(hass, freezer, UPDATE_INTERVAL + timedelta(seconds=1))
 
     state = hass.states.get(ENTITY_ID)
     assert state is not None
@@ -46,13 +46,13 @@ async def test_unreachable_device_is_logged_as_information(
 
 async def test_api_error_marks_entity_unavailable(
     hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
     init_integration: MockConfigEntry,
     mock_client: AsyncMock,
-    freezer: FrozenDateTimeFactory,
 ) -> None:
     """An API error from the streamer marks the entity unavailable until the next good poll."""
     mock_client.get_state.side_effect = AtollApiError("bad response")
-    await _tick(hass, freezer, UPDATE_INTERVAL)
+    await _tick(hass, freezer, UPDATE_INTERVAL + timedelta(seconds=1))
 
     state = hass.states.get(ENTITY_ID)
     assert state is not None

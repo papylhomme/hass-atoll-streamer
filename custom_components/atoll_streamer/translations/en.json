@@ -45,6 +45,17 @@
     "number": {
       "max_volume": {
         "name": "Maximum volume"
+      },
+      "audio_balance": {
+        "name": "Audio balance"
+      }
+    },
+    "switch": {
+      "softvol": {
+        "name": "Digital output volume"
+      },
+      "input_enabled": {
+        "name": "{input} input"
       }
     }
   },
@@ -57,6 +68,15 @@
     },
     "max_volume_set_failed": {
       "message": "Failed to set the maximum volume on the ATOLL streamer."
+    },
+    "audio_balance_set_failed": {
+      "message": "Failed to set the audio balance on the ATOLL streamer."
+    },
+    "softvol_set_failed": {
+      "message": "Failed to update digital output volume control on the ATOLL streamer."
+    },
+    "input_enabled_set_failed": {
+      "message": "Failed to update input {input} on the ATOLL streamer."
     },
     "invalid_source": {
       "message": "{source} is not an available input on this streamer."

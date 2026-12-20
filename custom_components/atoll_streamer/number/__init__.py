@@ -2,7 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from .max_volume import ENTITY_DESCRIPTIONS, AtollStreamerMaxVolumeNumber
+from .configuration import ENTITY_DESCRIPTIONS
+from .entity import AtollStreamerNumber
 
 # Acts on the device: the coordinator does not limit outbound calls.
 PARALLEL_UPDATES = 1
@@ -18,8 +19,12 @@ async def async_setup_entry(
     entry: AtollStreamerConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up the number platform when the device exposes a hardware volume limit."""
+    """Set up the number platform for each hardware setting the device exposes."""
     coordinator = entry.runtime_data.coordinator
-    if coordinator.data.max_volume is None:
-        return
-    async_add_entities(AtollStreamerMaxVolumeNumber(coordinator, description) for description in ENTITY_DESCRIPTIONS)
+    entities = [
+        AtollStreamerNumber(coordinator, description)
+        for description in ENTITY_DESCRIPTIONS
+        if description.value_fn(coordinator.data) is not None
+    ]
+    if entities:
+        async_add_entities(entities)
