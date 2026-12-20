@@ -50,6 +50,20 @@
         "name": "Balance"
       }
     },
+    "sensor": {
+      "audio_codec": {
+        "name": "Codec audio"
+      },
+      "sample_rate": {
+        "name": "Fréquence d'échantillonnage"
+      },
+      "bit_depth": {
+        "name": "Profondeur de bits"
+      },
+      "bit_rate": {
+        "name": "Débit binaire"
+      }
+    },
     "switch": {
       "softvol": {
         "name": "Volume de la sortie numérique"

@@ -50,6 +50,20 @@
         "name": "Audio balance"
       }
     },
+    "sensor": {
+      "audio_codec": {
+        "name": "Audio codec"
+      },
+      "sample_rate": {
+        "name": "Sample rate"
+      },
+      "bit_depth": {
+        "name": "Bit depth"
+      },
+      "bit_rate": {
+        "name": "Bit rate"
+      }
+    },
     "switch": {
       "softvol": {
         "name": "Digital output volume"

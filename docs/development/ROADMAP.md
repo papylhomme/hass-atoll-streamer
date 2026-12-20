@@ -13,15 +13,14 @@ Planned features and improvements for future releases of **Atoll Streamer**.
     forms.
   - Respect pagination (`BrowseNode.next_start` / `has_more`) so large containers stay responsive.
 
-## Audio Stream Info (Diagnostic Sensors)
+## Audio Stream Info (Diagnostic Sensors) — Implemented
 
-- `PlayerState` already parses stream metadata from `player:player/data` (`activeResource`):
-  - `codec` (string, e.g. `flac`, `mp3`, or MIME type)
-  - `sample_rate` (Hz, e.g. `44100`, `88200`, `192000`)
-  - `bits_per_sample` (bit depth, e.g. `16`, `24`)
-  - `bit_rate` (bits/s)
-- Expose these as diagnostic `sensor` entities (`EntityCategory.DIAGNOSTIC`, disabled by default) so audiophile
-  dashboards and automations can inspect the active stream format.
+- `PlayerState` parses stream metadata from `player:player/data` (`activeResource`) and exposes four diagnostic
+  `sensor` entities (`EntityCategory.DIAGNOSTIC`, disabled by default):
+  - `audio_codec` (string, e.g. `flac`, `mp3`, or MIME type)
+  - `sample_rate` (Hz, suggested display unit `kHz`, e.g. `44.1 kHz`, `88.2 kHz`, `192.0 kHz`)
+  - `bit_depth` (bit depth, e.g. `16 bit`, `24 bit`)
+  - `bit_rate` (bits/s, suggested display unit `kbit/s`)
 
 ## Additional ATOLL Hardware Settings (`settings:/atoll/*`)
 

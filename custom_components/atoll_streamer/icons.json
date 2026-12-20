@@ -8,6 +8,20 @@
         "default": "mdi:scale-balance"
       }
     },
+    "sensor": {
+      "audio_codec": {
+        "default": "mdi:waveform"
+      },
+      "sample_rate": {
+        "default": "mdi:sine-wave"
+      },
+      "bit_depth": {
+        "default": "mdi:numeric"
+      },
+      "bit_rate": {
+        "default": "mdi:speedometer"
+      }
+    },
     "switch": {
       "softvol": {
         "default": "mdi:volume-medium"
