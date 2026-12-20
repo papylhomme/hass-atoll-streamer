@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.5](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.4...v0.1.5) (2026-12-20)
+
+
+### 🎉 What's new
+
+* **media_player:** add media browsing and play_media support ([2b34565](https://github.com/papylhomme/hass-atoll-streamer/commit/2b3456534316e79f81d15629b236f603e858c1c1))
+* **sensor:** add diagnostic audio stream format sensors ([b9ad3d3](https://github.com/papylhomme/hass-atoll-streamer/commit/b9ad3d3e27350c25df3a19688bde3480ddcbc626))
+
 ## [0.1.4](https://github.com/papylhomme/hass-atoll-streamer/compare/v0.1.3...v0.1.4) (2026-12-20)
 
 
