@@ -11,6 +11,25 @@
 
 <!-- ha-marketplace:exclude-end -->
 
+<!-- blueprint-origin:start -->
+<!-- Optional: move or delete this block. If you keep the seals, leave them unchanged; the sentence is yours.
+     The release notes get them from .github/release-notes/footer.md. -->
+<a href="https://github.com/jpawlowski/ha-integration-blueprint/blob/main/docs/blueprint/BUILT_ON.md#cared-for">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/cared-for-dark.svg">
+    <img src="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/cared-for-light.svg" alt="Cared for by a person" width="120" height="120" align="right">
+  </picture>
+</a>
+<a href="https://github.com/jpawlowski/ha-integration-blueprint/blob/main/docs/blueprint/BUILT_ON.md#built-to-last">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/built-to-last-dark.svg">
+    <img src="https://raw.githubusercontent.com/jpawlowski/ha-integration-blueprint/main/docs/blueprint/assets/built-to-last-light.svg" alt="Built to last, HA Blueprint" width="120" height="120" align="right">
+  </picture>
+</a>
+
+AI tools help build this. Deciding what goes in and keeping it working still takes a person's time.
+<!-- blueprint-origin:end -->
+
 Home Assistant custom integration for **ATOLL Electronique Signature streamers** (SDA200, ST200, ST300, SDA300, MS120)
 over their local StreamSDK HTTP API.
 
