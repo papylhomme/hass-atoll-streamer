@@ -5,6 +5,13 @@
     "prefix": "AtollStreamer",
     "owner": "papylhomme",
     "repository": "hass-atoll-streamer",
-    "author": "Michaël Lhomme"
-  }
+    "author": "Micha\u00ebl Lhomme"
+  },
+  "skipped": [
+    "user-docs-mapping",
+    "squash-pull-requests",
+    "repository-settings",
+    "codeql-port-probe-alert"
+  ],
+  "reviewed": "39aad62779e2f0ae80187dbc6413511451e37843"
 }
